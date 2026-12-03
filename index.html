@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GitHub Pages 藥師入門教學：多筆藥品效期判讀、批次列印短效提醒小卡">
+  <title>藥品效期管理｜GitHub Pages 教學版</title>
+  <style>
+    :root{color-scheme:light;--ink:#20334a;--sub:#597184;--teal:#08747c;--line:#d7e5ec;--pink:#ffe4ec;--pinkborder:#eca9bf;--pinkink:#83364e}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(140deg,#e7f6f2,#f3f7fc 55%,#e9ecfc);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+    main{max-width:1000px;padding:42px 18px 70px;margin:auto}
+    .tag{background:#d8f2ec;color:#116269;padding:7px 13px;border-radius:30px;font-size:13px;font-weight:800;display:inline-block}
+    h1{font-size:clamp(29px,5vw,43px);margin:17px 0 10px;letter-spacing:-.03em}
+    .intro{color:var(--sub);line-height:1.8;margin:0 0 23px}
+    .panel{background:white;border:1px solid var(--line);border-radius:19px;padding:clamp(18px,3vw,26px);box-shadow:0 14px 42px #23456212;margin-bottom:18px}
+    .toolbar,.buttons,.section-heading{display:flex;gap:11px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+    h2{font-size:21px;margin:0 0 13px}
+    button{font:inherit;font-weight:750;border-radius:10px;border:1px solid transparent;padding:10px 16px;cursor:pointer;min-height:43px}
+    .primary{color:white;background:var(--teal)}.primary:hover{background:#085b62}
+    .outline{background:#fff;color:var(--teal);border-color:#92c7ca}.outline:hover{background:#eaf7f7}
+    .danger{background:#fff2f4;color:#9b3f55;border-color:#eed0d7}.danger:hover{background:#ffe5e9}
+    button:disabled{opacity:.42;cursor:not-allowed}
+    button:focus-visible,input:focus-visible{outline:3px solid #9bdbde;outline-offset:2px}
+    .switch{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:650;cursor:pointer}
+    .switch input{accent-color:var(--teal);width:18px;height:18px}
+    .drug-table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    .drug-table th{text-align:left;color:var(--sub);font-size:13px;padding:0 8px}
+    .drug-table td{padding:4px 8px;vertical-align:top}
+    .drug-table input{width:100%;min-height:45px;border-radius:9px;border:1px solid #bcced7;padding:10px 11px;font:inherit;color:var(--ink);background:#fff}
+    .drug-table .row-delete{white-space:nowrap;padding:9px 12px}
+    .results{display:grid;gap:9px;margin-top:16px}
+    .result{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:13px 15px;border-radius:11px;border:1px solid var(--line);background:#f6fafc}
+    .result strong{display:block;overflow-wrap:anywhere}
+    .result small{display:block;color:#536779;line-height:1.6;margin-top:3px}
+    .status{display:inline-block;flex-shrink:0;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800}
+    .status.good{background:#e5f4eb;color:#206546}.status.soon{background:#fff0c9;color:#825911}.status.expired{background:#ffe6e3;color:#9d3330}.status.invalid{background:#e6e8f0;color:#56637b}
+    .summary{background:#eaf6f5;border:1px solid #c4e5e1;border-radius:11px;padding:12px 15px;color:#215c61;line-height:1.6;margin-top:15px}
+    .help{font-size:13px;line-height:1.7;color:var(--sub);margin:11px 0 0}
+    .teaching{display:none;margin-top:15px;background:#f1f3ff;border-left:4px solid #817bc4;border-radius:7px;padding:13px 16px;color:#3f4573;line-height:1.7;font-size:14px}
+    body.teaching-on .teaching{display:block}
+    .teaching code{background:#fff;padding:2px 5px;border-radius:4px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+    .reminder-card{background:var(--pink);border:2px solid var(--pinkborder);color:var(--pinkink);border-radius:16px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;overflow-wrap:anywhere}
+    .reminder-card .card-caption{font-size:12px;font-weight:850;letter-spacing:.06em;color:#9b5268}
+    .reminder-card .drug-name{font-size:21px;font-weight:850;line-height:1.35;margin:8px 0 10px}
+    .reminder-card .expiry{font-size:16px;font-weight:700;margin:0 0 13px}
+    .reminder-card .reminder{font-size:18px;font-weight:900;text-align:center;border-top:1px dashed #d995aa;padding-top:12px}
+    .empty{color:var(--sub);background:#f8fafb;padding:17px;border-radius:10px;margin-top:14px}
+    .notice{font-size:13px;line-height:1.8;color:#667889;margin:20px 3px 0}
+    footer{text-align:center;font-size:13px;color:#667889;padding-top:18px}
+    @media(max-width:650px){.drug-table thead{display:none}.drug-table,.drug-table tbody,.drug-table tr,.drug-table td{display:block;width:100%}.drug-table tr{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:11px}.drug-table td{padding:4px}.drug-table td:before{content:attr(data-label);display:block;font-size:12px;color:var(--sub);margin-bottom:4px}.drug-table .row-delete{width:100%}}
+    @page{size:A4;margin:12mm}
+    @media print{
+      html,body{background:#fff!important;margin:0;padding:0}
+      main{display:block!important;max-width:none;padding:0;margin:0}
+      .no-print{display:none!important}
+      #printSection{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+      #printSection .section-heading,#printSection .help,#printSection .teaching,#printSection .empty{display:none!important}
+      .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm;margin:0}
+      .reminder-card{min-height:55mm;border-radius:4mm;padding:5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid-page;page-break-inside:avoid;background:#ffe4ec!important;border-color:#eca9bf!important}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="no-print">
+    <span class="tag">GitHub Pages · 藥師入門示範</span>
+    <h1>藥品效期管理小工具</h1>
+    <p class="intro">一次輸入多筆藥品，判讀效期並批次列印粉紅色短效藥品提醒小卡。純前端、單一 <code>index.html</code>，不需資料庫或 API。</p>
+  </div>
+
+  <section class="panel no-print" aria-labelledby="inputTitle">
+    <div class="toolbar">
+      <h2 id="inputTitle">1. 輸入藥品</h2>
+      <label class="switch"><input id="teachingToggle" type="checkbox" checked>顯示教學提示</label>
+    </div>
+    <table class="drug-table" aria-label="藥品清單">
+      <thead><tr><th style="width:56%">藥品名稱</th><th style="width:29%">包裝標示效期</th><th style="width:15%">操作</th></tr></thead>
+      <tbody id="drugRows"></tbody>
+    </table>
+    <div class="buttons">
+      <button id="addBtn" class="outline" type="button">＋ 新增一筆藥品</button>
+      <button id="checkBtn" class="primary" type="button">判讀全部藥品</button>
+    </div>
+    <div class="teaching"><strong>HTML：建立介面</strong> — <code>&lt;table&gt;</code> 放藥品欄位、<code>&lt;input&gt;</code> 接收資料、<code>&lt;button&gt;</code> 供使用者操作。按「新增」時，JavaScript 會動態產生新的輸入列。</div>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="resultTitle">
+    <h2 id="resultTitle">2. 效期判讀結果</h2>
+    <div id="summary" class="summary" role="status" aria-live="polite">請輸入藥品後點選「判讀全部藥品」。</div>
+    <div id="results" class="results"></div>
+    <div class="teaching"><strong>JavaScript：負責邏輯</strong> — 讀取所有輸入、驗證日期、計算剩餘天數，再依條件顯示不同結果。<strong>小於六個月</strong>以「今天往後六個日曆月」為界，不以固定 180 或 183 天替代。已過期的藥品不列印「優先使用」卡。</div>
+  </section>
+
+  <section id="printSection" class="panel" aria-labelledby="printTitle">
+    <div class="section-heading no-print">
+      <h2 id="printTitle">3. 短效藥品提醒小卡</h2>
+      <button id="printBtn" class="primary" type="button" disabled>列印小卡（0 張）</button>
+    </div>
+    <p class="help no-print">限未過期且效期距今<strong>小於六個日曆月</strong>的藥品。每張只印藥名、固定效期與提醒文字，不印會隨日期改變的剩餘天數。列印時將自動隱藏輸入與判讀畫面。</p>
+    <div id="cards" class="cards"></div>
+    <div id="emptyCards" class="empty no-print">尚無符合條件的藥品小卡。</div>
+    <div class="teaching no-print"><strong>CSS：控制外觀與列印</strong> — <code>background</code> 讓小卡呈粉紅色；<code>@media print</code> 讓列印時只顯示小卡，並安排 A4 每列兩張。瀏覽器列印對話框若沒有顯示粉色，請啟用「背景圖形／列印背景」。</div>
+  </section>
+
+  <p class="notice no-print">教學用途：內容僅在瀏覽器記憶體處理，不會傳送至伺服器，重新整理後資料會清除。六個月提醒門檻僅供示範；實際藥品管理須依院內 SOP、有效日期定義、儲存條件及開封／調製後使用期限辦理。提醒小卡不得作為逾期藥品繼續使用的依據。</p>
+  <footer class="no-print">HTML（結構）＋ CSS（外觀與列印）＋ JavaScript（判讀與批次產卡）＝ GitHub Pages 靜態網站</footer>
+</main>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rows = $('drugRows');
+  const cards = $('cards');
+  let lastValidPrintCount = 0;
+
+  const localISO = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  const todayAtMidnight = () => {const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());};
+  const daySerial = d => Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+
+  // 日曆月算法：月份加六個月，若目標月沒有原本日期，取該月最後一天（例如 8/31 + 6 個月 = 2/28）。
+  function addCalendarMonths(date, months){
+    const target = new Date(date.getFullYear(), date.getMonth()+months, 1);
+    const lastDay = new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
+    target.setDate(Math.min(date.getDate(),lastDay));
+    return target;
+  }
+
+  function parseLocalDate(value){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if(!m) return null;
+    const [y,mon,day] = m.slice(1).map(Number);
+    if(y<100 || y>9999) return null;
+    const d = new Date(y,mon-1,day);
+    if(d.getFullYear()!==y || d.getMonth()!==mon-1 || d.getDate()!==day) return null;
+    return d;
+  }
+
+  function clearResults(){
+    $('summary').textContent='資料已更新，請重新點選「判讀全部藥品」。';
+    $('results').replaceChildren();
+    cards.replaceChildren();
+    $('emptyCards').hidden=false;
+    lastValidPrintCount=0;
+    $('printBtn').disabled=true;
+    $('printBtn').textContent='列印小卡（0 張）';
+  }
+
+  function addRow(name='',expiry=''){
+    const tr=document.createElement('tr');
+    const nameTd=document.createElement('td');nameTd.dataset.label='藥品名稱';
+    const nameInput=document.createElement('input');nameInput.type='text';nameInput.maxLength=100;nameInput.placeholder='例如：Amoxicillin 500 mg';nameInput.value=name;nameInput.setAttribute('aria-label','藥品名稱');
+    const expiryTd=document.createElement('td');expiryTd.dataset.label='包裝標示效期';
+    const expiryInput=document.createElement('input');expiryInput.type='date';expiryInput.value=expiry;expiryInput.setAttribute('aria-label','藥品效期');
+    const deleteTd=document.createElement('td');deleteTd.dataset.label='操作';
+    const del=document.createElement('button');del.type='button';del.className='danger row-delete';del.textContent='刪除';
+    del.addEventListener('click',()=>{tr.remove();if(!rows.children.length)addRow();clearResults();});
+    nameInput.addEventListener('input',clearResults);
+    expiryInput.addEventListener('input',clearResults);
+    nameTd.append(nameInput);expiryTd.append(expiryInput);deleteTd.append(del);
+    tr.append(nameTd,expiryTd,deleteTd);rows.append(tr);
+  }
+
+  function resultRow(name,description,status,label){
+    const item=document.createElement('div');item.className='result';
+    const left=document.createElement('div');
+    const heading=document.createElement('strong');heading.textContent=name;
+    const descriptionEl=document.createElement('small');descriptionEl.textContent=description;
+    left.append(heading,descriptionEl);
+    const pill=document.createElement('span');pill.className='status '+status;pill.textContent=label;
+    item.append(left,pill);$('results').append(item);
+  }
+
+  function makeCard(name,expiry){
+    const card=document.createElement('article');card.className='reminder-card';
+    const top=document.createElement('div');
+    const caption=document.createElement('div');caption.className='card-caption';caption.textContent='短效藥品提醒卡';
+    const drug=document.createElement('div');drug.className='drug-name';drug.textContent=name;
+    const expiryEl=document.createElement('p');expiryEl.className='expiry';expiryEl.textContent='標示效期：'+expiry;
+    const reminder=document.createElement('div');reminder.className='reminder';reminder.textContent='短效藥品請先使用';
+    top.append(caption,drug,expiryEl);card.append(top,reminder);cards.append(card);
+  }
+
+  function evaluate(){
+    $('results').replaceChildren();cards.replaceChildren();
+    const today=todayAtMidnight();
+    const sixMonths=addCalendarMonths(today,6);
+    let total=0,eligible=0,expired=0,invalid=0;
+    for(const tr of rows.children){
+      const [nameEl,dateEl]=tr.querySelectorAll('input');
+      const name=nameEl.value.trim();
+      const expiry=parseLocalDate(dateEl.value);
+      if(!name && !dateEl.value)continue;
+      total++;
+      if(!name || !expiry){invalid++;resultRow(name||'未填寫藥品名稱','請完整填寫藥品名稱與有效日期。','invalid','資料不完整');continue;}
+      const days=daySerial(expiry)-daySerial(today);
+      if(days<0){expired++;resultRow(name,`標示效期 ${localISO(expiry)}，已逾期 ${-days} 天；不產生優先使用小卡。`,'expired','已逾期');continue;}
+      if(days===0){resultRow(name,`標示效期 ${localISO(expiry)}，今日到期；請優先確認院內處置規範，不產生小卡。`,'soon','今日到期');continue;}
+      if(expiry<sixMonths){eligible++;makeCard(name,localISO(expiry));resultRow(name,`標示效期 ${localISO(expiry)}，剩餘 ${days} 天；符合短效提醒條件。`,'soon','可列印');continue;}
+      resultRow(name,`標示效期 ${localISO(expiry)}，剩餘 ${days} 天；未達小於六個月條件。`,'good','一般效期');
+    }
+    $('summary').textContent=`已判讀 ${total} 筆｜可列印 ${eligible} 張｜已逾期 ${expired} 筆｜資料不完整 ${invalid} 筆。判讀基準日：${localISO(today)}。`;
+    if(total===0)resultRow('尚無資料','請至少輸入一筆藥品名稱與標示效期。','invalid','待輸入');
+    lastValidPrintCount=eligible;
+    $('emptyCards').hidden=eligible>0;
+    $('printBtn').disabled=eligible===0;
+    $('printBtn').textContent=`列印小卡（${eligible} 張）`;
+  }
+
+  $('addBtn').addEventListener('click',()=>{addRow();rows.lastElementChild.querySelector('input').focus();});
+  $('checkBtn').addEventListener('click',evaluate);
+  $('printBtn').addEventListener('click',()=>{if(lastValidPrintCount>0)window.print();});
+  $('teachingToggle').addEventListener('change',e=>document.body.classList.toggle('teaching-on',e.target.checked));
+  document.body.classList.add('teaching-on');
+
+  const today=todayAtMidnight();
+  const inThreeMonths=addCalendarMonths(today,3);
+  const inNineMonths=addCalendarMonths(today,9);
+  addRow('Acetaminophen 500 mg',localISO(inThreeMonths));
+  addRow('Amoxicillin 500 mg',localISO(inNineMonths));
+  addRow('Metformin 500 mg',localISO(addCalendarMonths(today,1)));
+  evaluate();
+</script>
+</body>
+</html>
